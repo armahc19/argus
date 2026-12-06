@@ -1,0 +1,35 @@
+import { useState, type ReactNode } from 'react';
+import { Link, useRouterState, useNavigate } from '@tanstack/react-router';
+import { Activity, LayoutDashboard, FolderOpen, Workflow, ShieldCheck, TrendingUp, Network, ScanSearch, Radio, Share2, Building2, ChartNoAxesCombined, ScrollText, Settings, PanelLeftClose, PanelLeftOpen, Search, Bell, ChevronRight, LogOut, UserRound, ArrowRight, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useDemo } from './store';
+import { Modal, Badge, timeLabel } from './ui';
+const groups = [
+  { label: 'Overview', items: [{ name: 'Command Center', to: '/' as const, icon: LayoutDashboard }] },
+  { label: 'Recovery operations', items: [{ name: 'Fraud Cases', to: '/cases' as const, icon: FolderOpen, count: '128' }, { name: 'Fund Tracing', to: '/tracing' as const, icon: Workflow }, { name: 'Hold Requests', to: '/holds' as const, icon: ShieldCheck, count: '34' }, { name: 'Recovery Monitoring', to: '/recovery' as const, icon: TrendingUp }] },
+  { label: 'Intelligence', items: [{ name: 'Network Intelligence', to: '/network' as const, icon: Network }, { name: 'Entity Explorer', to: '/entities' as const, icon: ScanSearch }, { name: 'Fraud Signals', to: '/signals' as const, icon: Radio, count: '12' }, { name: 'Shared Intelligence', to: '/intelligence' as const, icon: Share2 }] },
+  { label: 'Administration', items: [{ name: 'Institutions', to: '/institutions' as const, icon: Building2 }, { name: 'Reports & Analytics', to: '/reports' as const, icon: ChartNoAxesCombined }, { name: 'Audit Logs', to: '/audit' as const, icon: ScrollText }, { name: 'Settings', to: '/settings' as const, icon: Settings }] },
+];
+export function ArgusShell({ children }: { children: ReactNode }) {
+  const { state, signedOut, signOut, signIn } = useDemo();
+  const [collapsed, setCollapsed] = useState(false); const [mobileOpen, setMobileOpen] = useState(false); const [notifications, setNotifications] = useState(false); const [search, setSearch] = useState('');
+  const navigate = useNavigate(); const pathname = useRouterState({ select: s => s.location.pathname });
+  const current = groups.flatMap(g => g.items).find(i => i.to === '/' ? pathname === '/' : pathname.startsWith(i.to));
+  const section = groups.find(g => g.items.some(i => i.name === current?.name))?.label ?? 'Investigation';
+  function toggleSidebar() { if (window.innerWidth < 600) setMobileOpen(v => !v); else setCollapsed(v => !v); }
+  if (signedOut) return <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6 text-center"><ArgusMark/><h1>ARGUS demo session ended</h1><p className="text-muted-foreground">Your simulated investigation records remain in this browser.</p><Button onClick={signIn}>Return to demo <ArrowRight/></Button><span className="demo-badge">DEMO ENVIRONMENT — SIMULATED DATA</span></div>;
+  return <div className={`app-shell ${state.settings.compact ? 'compact-density' : ''}`}>
+    {mobileOpen && <div className="mobile-scrim" onClick={() => setMobileOpen(false)}/>}
+    <aside className={`app-sidebar ${collapsed ? 'mini' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
+      <Link to="/" className="brand" onClick={() => setMobileOpen(false)}><ArgusMark/><div className={`brand-copy ${collapsed ? 'hidden' : ''}`}><div className="brand-name">ARGUS</div><div className="brand-sub">Financial intelligence</div></div></Link>
+      <nav className="sidebar-nav" aria-label="Main navigation">{groups.map(g => <div key={g.label}>{!collapsed && <div className="nav-label">{g.label}</div>}{g.items.map(item => <Link key={item.to} to={item.to} title={item.name} onClick={() => setMobileOpen(false)} className={`nav-link ${current?.name === item.name ? 'active' : ''}`}><item.icon/>{!collapsed && <><span className="nav-text">{item.name}</span>{'count' in item && <span className={`nav-counter ${item.name === 'Hold Requests' ? 'urgent' : ''}`}>{item.count}</span>}</>}</Link>)}</div>)}</nav>
+      <div className="sidebar-footer"><div className="flex items-center gap-3"><div className="avatar">{state.settings.name.split(' ').map(v => v[0]).join('').slice(0,2)}</div>{!collapsed && <div className="user-copy min-w-0"><p className="text-[11px] truncate">{state.settings.name}</p><p className="text-[9px] text-muted-foreground mt-1">Fraud Investigation Analyst</p><p className="text-[8px] text-muted-foreground mt-1">{state.settings.organization}</p></div>}</div><div className="flex items-center justify-between mt-3"><span className="system-status"><span className="status-light"/> Demo session</span><div className="flex"><Button asChild variant="ghost" size="icon" title="User profile"><Link to="/settings"><UserRound/></Link></Button><Button variant="ghost" size="icon" title="End demo session" aria-label="End demo session" onClick={signOut}><LogOut/></Button></div></div></div>
+    </aside>
+    <div className={`app-main ${collapsed ? 'mini' : ''}`}><header className="topbar"><Button variant="ghost" size="icon" aria-label="Toggle navigation" title="Toggle navigation" onClick={toggleSidebar}>{mobileOpen ? <X/> : collapsed ? <PanelLeftOpen/> : <PanelLeftClose/>}</Button><div className="topbar-breadcrumb"><span className="text-muted-foreground capitalize">{section}</span><ChevronRight className="size-3 text-muted-foreground"/><span>{current?.name ?? 'Case workspace'}</span></div><form className="header-search" onSubmit={e => { e.preventDefault(); void navigate({ to: '/entities', search: { q: search } }); }}><Search/><Input aria-label="Search all entities" placeholder="Search entities, cases, transactions..." value={search} onChange={e => setSearch(e.target.value)}/></form><span className="demo-badge"><span className="demo-dot"/>DEMO ENVIRONMENT — SIMULATED DATA</span><Button variant="ghost" size="icon" className="relative" title="Notifications" aria-label="Notifications" onClick={() => setNotifications(true)}><Bell/><span className="absolute top-2 right-2 h-1 w-1 rounded-full bg-amber"/></Button><div className="avatar hidden sm:grid">AM</div></header>
+      <main className="page-body">{children}<footer className="page-footer"><span>ARGUS · FINANCIAL FRAUD INTELLIGENCE & RECOVERY</span><span>TRACE THE MONEY. CONNECT THE INTELLIGENCE. ACCELERATE RECOVERY.</span><span>ALL DATA FICTIONAL · GHANA DEMO</span></footer></main>
+    </div>
+    <Modal open={notifications} onOpenChange={setNotifications} title="Operations notifications">{state.audit.slice(0,6).map(a => <div key={a.id} className="activity-item"><span className="activity-symbol tone-cyan"><Activity/></span><div><p>{a.action}</p><small>{a.resource} · {timeLabel(a.timestamp)} UTC</small></div><Badge tone="amber">Demo</Badge></div>)}</Modal>
+  </div>;
+}
+export function ArgusMark() { return <svg className="brand-mark" viewBox="0 0 32 32" fill="none" aria-label="ARGUS logo"><path d="M16 2 29 9v14l-13 7L3 23V9L16 2Z" stroke="currentColor" strokeWidth="1.4"/><path d="m8 21 8-13 8 13M11 17h10" stroke="currentColor" strokeWidth="1.6"/><circle cx="16" cy="23" r="1.5" fill="currentColor"/></svg>; }

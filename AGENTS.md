@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## ARGUS architecture
+- Keep fictional records and pure demo transformations centralized in `src/features/argus/data.ts` so case, graph, hold, recovery and intelligence views share stable identifiers.
+- Use the root DemoProvider for browser-only localStorage persistence after hydration; no backend or institution requests are made by this demonstration.
+- Keep each module in a separate TanStack content route with unique leaf metadata; the root ArgusShell owns navigation and the simulated session.
+- Use React Flow for graph pan/zoom and Recharts for operational charts; keep colors and interface styles in the semantic global design system.
