@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { makeInitialState, operationalMetrics, updateHold, entities, transactions, canViewEntityDetails } from './data';
+describe('ARGUS fictional operating rules', () => {
+  it('starts with GHS 2,450,000 total reported fraud', () => expect(operationalMetrics(makeInitialState()).reported).toBe(2450000));
+  it('starts with GHS 875,000 held', () => expect(operationalMetrics(makeInitialState()).held).toBe(875000));
+  it('starts with GHS 620,000 recovered', () => expect(operationalMetrics(makeInitialState()).recovered).toBe(620000));
+  it('starts with 128 active fraud cases', () => expect(operationalMetrics(makeInitialState()).active).toBe(128));
+  it('starts with 34 pending hold requests', () => expect(operationalMetrics(makeInitialState()).pending).toBe(34));
+  it('starts with an 18-minute average time to first hold', () => expect(operationalMetrics(makeInitialState()).firstHold).toBe(18));
+  it('contains at least 20 fictional fraud cases', () => expect(makeInitialState().cases.length).toBeGreaterThanOrEqual(20));
+  it('contains at least 50 interconnected transactions', () => expect(transactions.length).toBeGreaterThanOrEqual(50));
+  it('contains at least 15 wallet/account entities', () => expect(entities.filter(e => !['Phone','Device'].includes(e.type)).length).toBeGreaterThanOrEqual(15));
+  it('contains at least 10 hold requests', () => expect(makeInitialState().holds.length).toBeGreaterThanOrEqual(10));
+  it('contains at least 15 intelligence indicators', () => expect(makeInitialState().indicators.length).toBeGreaterThanOrEqual(15));
+  it('contains at least 30 audit records', () => expect(makeInitialState().audit.length).toBeGreaterThanOrEqual(30));
+  it('every transaction refers to the same centralized cases and entities', () => { const state = makeInitialState(); for (const t of transactions) { expect(state.cases.some(c=>c.id===t.caseId)).toBe(true);expect(entities.some(e=>e.id===t.sender)).toBe(true);expect(entities.some(e=>e.id===t.recipient)).toBe(true); } });
+  it('hold actions update the related case and operational amounts without claiming recovery', () => { const state=makeInitialState(); const hold=state.holds[0];if(!hold)throw new Error('Missing fixture');const before=state.cases.find(c=>c.id===hold.caseId);const after=updateHold(state,hold.id,'Action Taken','Simulated action');expect(after.cases.find(c=>c.id===hold.caseId)?.held).toBe((before?.held??0)+hold.amount);expect(operationalMetrics(after).held).toBe(875000+hold.amount);expect(operationalMetrics(after).recovered).toBe(620000);expect(updateHold(after,hold.id,'Action Taken','Repeated').cases).toEqual(after.cases); });
+  it('simulated acknowledgement reduces pending totals and preserves funds', () => {const state=makeInitialState();const hold=state.holds.find(h=>h.status==='Submitted');if(!hold)throw new Error('Missing fixture');const updated=updateHold(state,hold.id,'Acknowledged','Demo acknowledged');expect(operationalMetrics(updated).pending).toBe(33);expect(operationalMetrics(updated).held).toBe(875000);});
+  it('an institution cannot see another institution’s restricted mock detail', () => {expect(canViewEntityDetails('MTN MoMo','GCB Bank')).toBe(false);expect(canViewEntityDetails('GCB Bank','GCB Bank')).toBe(true);expect(canViewEntityDetails('ARGUS authorized analyst','GCB Bank')).toBe(true);});
+});

@@ -10,33 +10,219 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuditRouteImport } from './routes/audit'
+import { Route as CasesRouteImport } from './routes/cases'
+import { Route as EntitiesRouteImport } from './routes/entities'
+import { Route as HoldsRouteImport } from './routes/holds'
+import { Route as InstitutionsRouteImport } from './routes/institutions'
+import { Route as IntelligenceRouteImport } from './routes/intelligence'
+import { Route as NetworkRouteImport } from './routes/network'
+import { Route as RecoveryRouteImport } from './routes/recovery'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignalsRouteImport } from './routes/signals'
+import { Route as TracingRouteImport } from './routes/tracing'
+import { Route as CasesCaseIdRouteImport } from './routes/cases_.$caseId'
+import { Route as IntelligenceIndicatorIdRouteImport } from './routes/intelligence_.$indicatorId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuditRoute = AuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesRoute = CasesRouteImport.update({
+  id: '/cases',
+  path: '/cases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntitiesRoute = EntitiesRouteImport.update({
+  id: '/entities',
+  path: '/entities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HoldsRoute = HoldsRouteImport.update({
+  id: '/holds',
+  path: '/holds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstitutionsRoute = InstitutionsRouteImport.update({
+  id: '/institutions',
+  path: '/institutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntelligenceRoute = IntelligenceRouteImport.update({
+  id: '/intelligence',
+  path: '/intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NetworkRoute = NetworkRouteImport.update({
+  id: '/network',
+  path: '/network',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecoveryRoute = RecoveryRouteImport.update({
+  id: '/recovery',
+  path: '/recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignalsRoute = SignalsRouteImport.update({
+  id: '/signals',
+  path: '/signals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TracingRoute = TracingRouteImport.update({
+  id: '/tracing',
+  path: '/tracing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesCaseIdRoute = CasesCaseIdRouteImport.update({
+  id: '/cases_/$caseId',
+  path: '/cases/$caseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntelligenceIndicatorIdRoute = IntelligenceIndicatorIdRouteImport.update({
+  id: '/intelligence_/$indicatorId',
+  path: '/intelligence/$indicatorId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/audit': typeof AuditRoute
+  '/cases': typeof CasesRoute
+  '/entities': typeof EntitiesRoute
+  '/holds': typeof HoldsRoute
+  '/institutions': typeof InstitutionsRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/network': typeof NetworkRoute
+  '/recovery': typeof RecoveryRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/signals': typeof SignalsRoute
+  '/tracing': typeof TracingRoute
+  '/cases/$caseId': typeof CasesCaseIdRoute
+  '/intelligence/$indicatorId': typeof IntelligenceIndicatorIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/audit': typeof AuditRoute
+  '/cases': typeof CasesRoute
+  '/entities': typeof EntitiesRoute
+  '/holds': typeof HoldsRoute
+  '/institutions': typeof InstitutionsRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/network': typeof NetworkRoute
+  '/recovery': typeof RecoveryRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/signals': typeof SignalsRoute
+  '/tracing': typeof TracingRoute
+  '/cases/$caseId': typeof CasesCaseIdRoute
+  '/intelligence/$indicatorId': typeof IntelligenceIndicatorIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/audit': typeof AuditRoute
+  '/cases': typeof CasesRoute
+  '/entities': typeof EntitiesRoute
+  '/holds': typeof HoldsRoute
+  '/institutions': typeof InstitutionsRoute
+  '/intelligence': typeof IntelligenceRoute
+  '/network': typeof NetworkRoute
+  '/recovery': typeof RecoveryRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/signals': typeof SignalsRoute
+  '/tracing': typeof TracingRoute
+  '/cases_/$caseId': typeof CasesCaseIdRoute
+  '/intelligence_/$indicatorId': typeof IntelligenceIndicatorIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/audit'
+    | '/cases'
+    | '/entities'
+    | '/holds'
+    | '/institutions'
+    | '/intelligence'
+    | '/network'
+    | '/recovery'
+    | '/reports'
+    | '/settings'
+    | '/signals'
+    | '/tracing'
+    | '/cases/$caseId'
+    | '/intelligence/$indicatorId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/audit'
+    | '/cases'
+    | '/entities'
+    | '/holds'
+    | '/institutions'
+    | '/intelligence'
+    | '/network'
+    | '/recovery'
+    | '/reports'
+    | '/settings'
+    | '/signals'
+    | '/tracing'
+    | '/cases/$caseId'
+    | '/intelligence/$indicatorId'
+  id:
+    | '__root__'
+    | '/'
+    | '/audit'
+    | '/cases'
+    | '/entities'
+    | '/holds'
+    | '/institutions'
+    | '/intelligence'
+    | '/network'
+    | '/recovery'
+    | '/reports'
+    | '/settings'
+    | '/signals'
+    | '/tracing'
+    | '/cases_/$caseId'
+    | '/intelligence_/$indicatorId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuditRoute: typeof AuditRoute
+  CasesRoute: typeof CasesRoute
+  EntitiesRoute: typeof EntitiesRoute
+  HoldsRoute: typeof HoldsRoute
+  InstitutionsRoute: typeof InstitutionsRoute
+  IntelligenceRoute: typeof IntelligenceRoute
+  NetworkRoute: typeof NetworkRoute
+  RecoveryRoute: typeof RecoveryRoute
+  ReportsRoute: typeof ReportsRoute
+  SettingsRoute: typeof SettingsRoute
+  SignalsRoute: typeof SignalsRoute
+  TracingRoute: typeof TracingRoute
+  CasesCaseIdRoute: typeof CasesCaseIdRoute
+  IntelligenceIndicatorIdRoute: typeof IntelligenceIndicatorIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +234,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/audit': {
+      id: '/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases': {
+      id: '/cases'
+      path: '/cases'
+      fullPath: '/cases'
+      preLoaderRoute: typeof CasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entities': {
+      id: '/entities'
+      path: '/entities'
+      fullPath: '/entities'
+      preLoaderRoute: typeof EntitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/holds': {
+      id: '/holds'
+      path: '/holds'
+      fullPath: '/holds'
+      preLoaderRoute: typeof HoldsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/institutions': {
+      id: '/institutions'
+      path: '/institutions'
+      fullPath: '/institutions'
+      preLoaderRoute: typeof InstitutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intelligence': {
+      id: '/intelligence'
+      path: '/intelligence'
+      fullPath: '/intelligence'
+      preLoaderRoute: typeof IntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/network': {
+      id: '/network'
+      path: '/network'
+      fullPath: '/network'
+      preLoaderRoute: typeof NetworkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recovery': {
+      id: '/recovery'
+      path: '/recovery'
+      fullPath: '/recovery'
+      preLoaderRoute: typeof RecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signals': {
+      id: '/signals'
+      path: '/signals'
+      fullPath: '/signals'
+      preLoaderRoute: typeof SignalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tracing': {
+      id: '/tracing'
+      path: '/tracing'
+      fullPath: '/tracing'
+      preLoaderRoute: typeof TracingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases_/$caseId': {
+      id: '/cases_/$caseId'
+      path: '/cases/$caseId'
+      fullPath: '/cases/$caseId'
+      preLoaderRoute: typeof CasesCaseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intelligence_/$indicatorId': {
+      id: '/intelligence_/$indicatorId'
+      path: '/intelligence/$indicatorId'
+      fullPath: '/intelligence/$indicatorId'
+      preLoaderRoute: typeof IntelligenceIndicatorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuditRoute: AuditRoute,
+  CasesRoute: CasesRoute,
+  EntitiesRoute: EntitiesRoute,
+  HoldsRoute: HoldsRoute,
+  InstitutionsRoute: InstitutionsRoute,
+  IntelligenceRoute: IntelligenceRoute,
+  NetworkRoute: NetworkRoute,
+  RecoveryRoute: RecoveryRoute,
+  ReportsRoute: ReportsRoute,
+  SettingsRoute: SettingsRoute,
+  SignalsRoute: SignalsRoute,
+  TracingRoute: TracingRoute,
+  CasesCaseIdRoute: CasesCaseIdRoute,
+  IntelligenceIndicatorIdRoute: IntelligenceIndicatorIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

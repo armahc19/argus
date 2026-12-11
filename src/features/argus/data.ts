@@ -34,9 +34,9 @@ export const monthData = [
 ];
 export const entities: Entity[] = Array.from({ length: 18 }, (_, i) => ({
   id: `ENT-${String(i + 1).padStart(3, '0')}`,
-  type: i === 0 ? 'Victim wallet' : i === 4 || i === 8 ? 'Bank account' : i === 5 || i === 11 ? 'Cash-out point' : i === 16 ? 'Device' : i === 17 ? 'Phone' : 'Wallet',
-  identifier: i === 16 ? 'DEV-DEMO-7F2A' : i === 4 || i === 8 ? `ACC-••••-${2841 + i}` : `+233 ${i % 2 === 0 ? '24' : '20'} ••• ${String(410 + i * 37).slice(-3)}`,
-  institution: institutions[i % 6]?.name ?? 'MTN MoMo', balance: i === 0 ? 0 : (i + 1) * 1850, risk: i === 0 ? 8 : 35 + (i * 13) % 61,
+  type: i === 0 ? 'Victim wallet' : i === 3 || i === 8 ? 'Bank account' : i === 5 || i === 11 ? 'Cash-out point' : i === 16 ? 'Device' : i === 17 ? 'Phone' : 'Wallet',
+  identifier: i === 16 ? 'DEV-DEMO-7F2A' : i === 3 || i === 8 ? `ACC-••••-${2841 + i}` : `+233 ${i % 2 === 0 ? '24' : '20'} ••• ${String(410 + i * 37).slice(-3)}`,
+  institution: i < 4 ? ['MTN MoMo', 'MTN MoMo', 'Telecel Cash', 'GCB Bank'][i] ?? 'MTN MoMo' : institutions[i % 6]?.name ?? 'MTN MoMo', balance: i === 0 ? 0 : (i + 1) * 1850, risk: i === 0 ? 8 : 35 + (i * 13) % 61,
   caseIds: [`ARG-2026-${String(128 - (i % 20)).padStart(4, '0')}`, 'ARG-2026-0128'],
 }));
 export const transactions: Transaction[] = Array.from({ length: 60 }, (_, i) => ({
@@ -64,8 +64,9 @@ export function makeInitialState(): DemoState {
 export function updateHold(state: DemoState, id: string, status: HoldStatus, notes: string): DemoState {
   const target = state.holds.find(h => h.id === id);
   if (!target) return state;
-  const newlyHeld = status === 'Action Taken' && target.status !== 'Action Taken';
-  return { ...state, holds: state.holds.map(h => h.id === id ? { ...h, status, notes, responseTime: status === 'Acknowledged' || status === 'Action Taken' ? '18 min' : h.responseTime, history: [...h.history, `${status} — ${notes || 'Simulated update'}`] } : h), cases: newlyHeld ? state.cases.map(c => c.id === target.caseId ? { ...c, held: c.held + target.amount, status: 'Partially recovered' as CaseStatus } : c) : state.cases };
+  const heldDelta = (status === 'Action Taken' ? target.amount : 0) - (target.status === 'Action Taken' ? target.amount : 0);
+  return { ...state, holds: state.holds.map(h => h.id === id ? { ...h, status, notes, responseTime: status === 'Acknowledged' || status === 'Action Taken' ? '18 min' : h.responseTime, history: [...h.history, `${status} — ${notes || 'Simulated update'}`] } : h), cases: heldDelta ? state.cases.map(c => c.id === target.caseId ? { ...c, held: Math.max(0, c.held + heldDelta) } : c) : state.cases };
+
 }
 export function exportCsv(name: string, rows: object[]) {
   const keys = Object.keys(rows[0] ?? {});
@@ -82,3 +83,15 @@ export async function exportPdf(title: string, lines: string[]) {
   lines.forEach(line => { const wrapped = doc.splitTextToSize(line, 180) as string[]; if (y + wrapped.length * 5 > 280) { doc.addPage(); y = 20; } doc.text(wrapped, 14, y); y += wrapped.length * 5 + 4; });
   doc.save(`ARGUS-${title.replaceAll(' ', '-')}-DEMO.pdf`);
 }
+
+export function operationalMetrics(state: DemoState, institution = 'All institutions') {
+  const seed = makeInitialState();
+  const sum = (data: FraudCase[], key: 'amount' | 'held' | 'recovered') => data.reduce((total, c) => total + c[key], 0);
+  const pending = (data: HoldRequest[]) => data.filter(h => h.status === 'Submitted' || h.status === 'Pending Approval').length;
+  if (institution !== 'All institutions') {
+    const cases = state.cases.filter(c => c.institution === institution);
+    return { reported: sum(cases,'amount'), held: sum(cases,'held'), recovered: sum(cases,'recovered'), active: cases.filter(c => c.status !== 'Resolved').length, pending: pending(state.holds.filter(h => h.institution === institution)), firstHold: institutions.find(i => i.name === institution)?.response ?? 18 };
+  }
+  return { reported: headlineMetrics.reported + sum(state.cases,'amount') - sum(seed.cases,'amount'), held: headlineMetrics.held + sum(state.cases,'held') - sum(seed.cases,'held'), recovered: headlineMetrics.recovered + sum(state.cases,'recovered') - sum(seed.cases,'recovered'), active: headlineMetrics.active + state.cases.filter(c => c.status !== 'Resolved').length - seed.cases.filter(c => c.status !== 'Resolved').length, pending: headlineMetrics.pending + pending(state.holds) - pending(seed.holds), firstHold: headlineMetrics.firstHold };
+}
+export function canViewEntityDetails(viewer: string, institution: string) { return viewer === 'ARGUS authorized analyst' || viewer === institution; }

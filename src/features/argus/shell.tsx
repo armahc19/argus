@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useRouterState, useNavigate } from '@tanstack/react-router';
-import { Activity, LayoutDashboard, FolderOpen, Workflow, ShieldCheck, TrendingUp, Network, ScanSearch, Radio, Share2, Building2, ChartNoAxesCombined, ScrollText, Settings, PanelLeftClose, PanelLeftOpen, Search, Bell, ChevronRight, LogOut, UserRound, ArrowRight, X } from 'lucide-react';
+import { Activity, LayoutDashboard, FolderOpen, Workflow, ShieldCheck, TrendingUp, Network, ScanSearch, Radio, Share2, Building2, ChartNoAxesCombined, ScrollText, Settings, PanelLeftClose, PanelLeftOpen, Search, Bell, ChevronRight, LogOut, UserRound, ArrowRight, X, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDemo } from './store';
 import { Modal, Badge, timeLabel } from './ui';
-const groups = [
+type NavPath = '/' | '/cases' | '/tracing' | '/holds' | '/recovery' | '/network' | '/entities' | '/signals' | '/intelligence' | '/institutions' | '/reports' | '/audit' | '/settings';
+const groups: { label: string; items: { name: string; to: NavPath; icon: LucideIcon; count?: string }[] }[] = [
   { label: 'Overview', items: [{ name: 'Command Center', to: '/' as const, icon: LayoutDashboard }] },
   { label: 'Recovery operations', items: [{ name: 'Fraud Cases', to: '/cases' as const, icon: FolderOpen, count: '128' }, { name: 'Fund Tracing', to: '/tracing' as const, icon: Workflow }, { name: 'Hold Requests', to: '/holds' as const, icon: ShieldCheck, count: '34' }, { name: 'Recovery Monitoring', to: '/recovery' as const, icon: TrendingUp }] },
   { label: 'Intelligence', items: [{ name: 'Network Intelligence', to: '/network' as const, icon: Network }, { name: 'Entity Explorer', to: '/entities' as const, icon: ScanSearch }, { name: 'Fraud Signals', to: '/signals' as const, icon: Radio, count: '12' }, { name: 'Shared Intelligence', to: '/intelligence' as const, icon: Share2 }] },
