@@ -1,7 +1,8 @@
 export type CaseStatus = 'Investigating' | 'Tracing' | 'Hold pending' | 'Partially recovered' | 'Resolved';
 export type HoldStatus = 'Draft' | 'Pending Approval' | 'Submitted' | 'Acknowledged' | 'Action Taken' | 'Rejected' | 'Expired';
 export interface FraudCase { id: string; date: string; category: string; victim: string; amount: number; institution: string; status: CaseStatus; priority: 'Critical' | 'High' | 'Medium' | 'Low'; investigator: string; description: string; held: number; recovered: number; }
-export interface Entity { id: string; type: 'Victim wallet' | 'Wallet' | 'Bank account' | 'Cash-out point' | 'Device' | 'Phone'; identifier: string; institution: string; balance: number; risk: number; caseIds: string[]; }
+export interface Entity { id: string; type: 'Victim wallet' | 'MoMo wallet' | 'Wallet' | 'Bank account' | 'Cash-out point' | 'Device' | 'Phone'; identifier: string; institution: string; balance: number; risk: number; caseIds: string[]; }
+export interface EntityLink { sourceId: string; targetId: string; relationship: string; basis: string; confidence: 'Low' | 'Medium' | 'High'; }
 export interface Transaction { id: string; caseId: string; sender: string; recipient: string; amount: number; institution: string; timestamp: string; status: string; }
 export interface HoldRequest { id: string; caseId: string; institution: string; account: string; entityId: string; amount: number; priority: string; date: string; responseTime: string; status: HoldStatus; notes: string; history: string[]; }
 export interface Indicator { id: string; category: string; identifier: string; institution: string; first: string; last: string; matches: number; risk: string; status: string; entityId: string; }
@@ -34,11 +35,15 @@ export const monthData = [
 ];
 export const entities: Entity[] = Array.from({ length: 18 }, (_, i) => ({
   id: `ENT-${String(i + 1).padStart(3, '0')}`,
-  type: i === 0 ? 'Victim wallet' : i === 3 || i === 8 ? 'Bank account' : i === 5 || i === 11 ? 'Cash-out point' : i === 16 ? 'Device' : i === 17 ? 'Phone' : 'Wallet',
+  type: i === 0 ? 'Victim wallet' : i === 3 || i === 8 ? 'Bank account' : i === 5 || i === 11 ? 'Cash-out point' : i === 16 ? 'Device' : i === 17 ? 'Phone' : ['MTN MoMo', 'Telecel Cash', 'AT Money'].includes(institutions[i % 6]?.name ?? '') ? 'MoMo wallet' : 'Wallet',
   identifier: i === 16 ? 'DEV-DEMO-7F2A' : i === 3 || i === 8 ? `ACC-••••-${2841 + i}` : `+233 ${i % 2 === 0 ? '24' : '20'} ••• ${String(410 + i * 37).slice(-3)}`,
   institution: i < 4 ? ['MTN MoMo', 'MTN MoMo', 'Telecel Cash', 'GCB Bank'][i] ?? 'MTN MoMo' : institutions[i % 6]?.name ?? 'MTN MoMo', balance: i === 0 ? 0 : (i + 1) * 1850, risk: i === 0 ? 8 : 35 + (i * 13) % 61,
   caseIds: [`ARG-2026-${String(128 - (i % 20)).padStart(4, '0')}`, 'ARG-2026-0128'],
 }));
+export const entityLinks: EntityLink[] = [
+  { sourceId: 'ENT-018', targetId: 'ENT-002', relationship: 'Reported phone association', basis: 'Fictional report reference FR-2026-044', confidence: 'Medium' },
+  { sourceId: 'ENT-018', targetId: 'ENT-007', relationship: 'Reported phone association', basis: 'Fictional report reference FR-2026-061', confidence: 'Low' },
+];
 export const transactions: Transaction[] = Array.from({ length: 60 }, (_, i) => ({
   id: `TXN-DEMO-${String(84001 + i)}`, caseId: `ARG-2026-${String(128 - Math.floor(i / 3)).padStart(4, '0')}`,
   sender: `ENT-${String(i % 3 === 0 ? 1 : (i % 12) + 1).padStart(3, '0')}`,

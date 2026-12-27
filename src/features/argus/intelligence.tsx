@@ -1,17 +1,93 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { Background, Controls, Handle, MarkerType, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react';
 import { Network, Radio, Users, Search, Plus, Download, Fingerprint, LockKeyhole, ArrowUpRight, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDemo } from './store';
-import { entities, transactions, institutions, currency, exportCsv, type Indicator, canViewEntityDetails } from './data';
+import { entities, entityLinks, transactions, institutions, currency, exportCsv, type Indicator, canViewEntityDetails } from './data';
 import { Badge, Empty, Kpi, Modal, Notice, PageHeading, Panel, Pick, SearchField, Pager, dateLabel, timeLabel } from './ui';
 import { TransactionGraph } from './graph';
 export function NetworkIntelligence(){const {state}=useDemo();const [caseId,setCaseId]=useState('ARG-2026-0128');return <><PageHeading eyebrow="Relationship analytics" title="Network Intelligence" subtitle="Explore shared identifiers, repeated destinations, and cross-case connections." actions={<Pick value={caseId} onChange={setCaseId} options={state.cases.map(c=>c.id)} label="Network case"/>}/><div className="kpi-grid grid-cols-2 lg:grid-cols-4"><Kpi label="Connected entities" value="18" icon={<Network/>} note="fictional network"/><Kpi label="Cross-case links" value="12" icon={<Users/>} tone="blue" note="require analyst review"/><Kpi label="High-velocity signals" value="7" icon={<Activity/>} tone="amber" note="not proof of wrongdoing"/><Kpi label="Shared identifiers" value="9" icon={<Fingerprint/>} note="mock identifiers only"/></div><div className="mb-5"><Notice>Risk scores and potential mule-network labels are fictional analytical signals, not proof of wrongdoing. Shared identifiers do not establish identity or account ownership.</Notice></div><TransactionGraph key={caseId} caseId={caseId} intelligence/><div className="directory-grid mt-5">{[{title:'Fan-in / fan-out pattern',description:'5 wallets route funds to one recurring destination; 3 onward branches are visible.',score:'High',icon:Network},{title:'High-velocity transfers',description:'7 transfers in a 12-minute window across 3 institutions. Review the fictional transaction sequence.',score:'High',icon:Activity},{title:'Shared device signal',description:'A mock device reference appears across 4 cases. Alternative explanations should be considered.',score:'Medium',icon:Fingerprint}].map(s=><Panel key={s.title} title={<><s.icon/>{s.title}</>} action={<Badge>{s.score}</Badge>}><div className="panel-body text-[11px] text-muted-foreground leading-6">{s.description}</div></Panel>)}</div></>;}
-export function EntityExplorer({initialQuery=''}:{initialQuery?:string}){
- const {state}=useDemo();const [query,setQuery]=useState(initialQuery);const [type,setType]=useState('All entity types');const [viewer,setViewer]=useState('ARGUS authorized analyst');const [selected,setSelected]=useState<string|null>(initialQuery.startsWith('ENT-')?initialQuery:null);
- const txMatch=transactions.filter(t=>t.id.toLowerCase().includes(query.toLowerCase())||t.caseId.toLowerCase().includes(query.toLowerCase()));const rows=entities.filter(e=>(!query||`${e.id} ${e.identifier} ${e.institution} ${e.caseIds.join(' ')}`.toLowerCase().includes(query.toLowerCase())||txMatch.some(t=>t.sender===e.id||t.recipient===e.id))&&(type==='All entity types'||e.type===type));const entity=entities.find(e=>e.id===selected);const allowed=entity&&(canViewEntityDetails(viewer,entity.institution));const txs=entity?transactions.filter(t=>t.sender===entity.id||t.recipient===entity.id):[];
- return <><PageHeading eyebrow="Intelligence" title="Entity Explorer" subtitle="Search fictional wallets, accounts, devices, transactions, and cases." actions={<Pick value={viewer} onChange={setViewer} options={['ARGUS authorized analyst',...institutions.map(i=>i.name)]} label="Demo visibility role"/>}/><div className="mb-5"><Notice>Visibility is a frontend role demonstration, not a security boundary. Another institution’s restricted details are hidden in institution views. All identifiers are fictional and masked.</Notice></div><Panel title="Entity directory" action={<Badge tone="muted">{rows.length} matches</Badge>}><div className="table-filters"><SearchField value={query} onChange={setQuery} placeholder="Wallet, phone, account, transaction, case or device..."/><Pick value={type} onChange={setType} options={['All entity types','Victim wallet','Wallet','Bank account','Cash-out point','Device','Phone']} label="Entity type filter"/></div><div className="table-wrap"><table className="data-table"><thead><tr>{['Entity ID','Type','Masked identifier','Institution','Cases','Analytical risk','Visibility',''].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map(e=><tr key={e.id}><td><Button variant="link" className="p-0 mono text-[10px]" onClick={()=>setSelected(e.id)}>{e.id}</Button></td><td>{e.type}</td><td className="mono">{canViewEntityDetails(viewer,e.institution)?e.identifier:'Restricted · institution-scoped'}</td><td>{e.institution}</td><td>{Array.from(new Set(e.caseIds)).length}</td><td><Badge tone={e.risk>70?'amber':'blue'}>{e.risk} / 100 · signal</Badge></td><td><Badge tone={canViewEntityDetails(viewer,e.institution)?'green':'muted'}>{canViewEntityDetails(viewer,e.institution)?'Demo authorized':'Restricted'}</Badge></td><td><Button variant="ghost" size="icon" title="Inspect entity" onClick={()=>setSelected(e.id)}><ArrowUpRight/></Button></td></tr>)}</tbody></table></div>{!rows.length&&<Empty/>}</Panel><Modal open={Boolean(entity)} onOpenChange={v=>{if(!v)setSelected(null);}} title={entity?.id??'Entity'}>{entity&&<><Badge tone="blue">{entity.type}</Badge>{allowed?<><dl className="detail-list px-0"><div><dt>Masked identifier</dt><dd className="mono">{entity.identifier}</dd></div><div><dt>Institution</dt><dd>{entity.institution}</dd></div><div><dt>Simulated balance</dt><dd>{currency(entity.balance)}</dd></div><div><dt>Risk signal</dt><dd><Badge tone={entity.risk>70?'amber':'blue'}>{entity.risk}/100 — analytical only</Badge></dd></div></dl><h3 className="panel-title mb-2">Connected cases</h3><div className="flex gap-2 flex-wrap">{Array.from(new Set([...entity.caseIds,...txs.map(t=>t.caseId)])).filter(id=>state.cases.some(c=>c.id===id)).map(id=><Link key={id} to="/cases/$caseId" params={{caseId:id}} onClick={()=>setSelected(null)} className="badge tone-cyan mono">{id}</Link>)}</div><h3 className="panel-title mt-5">Linked transactions / activity timeline</h3>{txs.slice(0,6).map(t=><div key={t.id} className="activity-item"><span className="activity-symbol tone-blue"><Activity/></span><div><p className="mono">{t.id} · {currency(t.amount)}</p><small>{t.sender} → {t.recipient} · {dateLabel(t.timestamp)} {timeLabel(t.timestamp)}</small></div></div>)}<h3 className="panel-title mt-4">Related entities</h3><p className="mono text-[10px] text-muted-foreground">{Array.from(new Set(txs.flatMap(t=>[t.sender,t.recipient]))).filter(id=>id!==entity.id).join(', ')}</p><Notice>Fictional scores reflect mock high-velocity and repeated-destination signals. They do not prove fraud.</Notice></>:<Notice><LockKeyhole className="inline size-3 mr-2"/>Customer identifiers, balances and transaction detail are restricted for {viewer}. Switch the demo role to this institution or the authorized analyst to review fictional details.</Notice>}</>}</Modal></>;
+type InvestigationNode = Node<{ entity: typeof entities[number] }, 'investigation'>;
+function InvestigationGraphNode({ data }: NodeProps<InvestigationNode>) {
+  const entity = data.entity;
+  return <div className={`graph-node ${entity.type === 'Victim wallet' ? 'victim' : entity.risk > 70 ? 'suspicious' : ''}`}>
+    <Handle type="target" position={Position.Left} />
+    <div className="node-type">{entity.type}</div><div className="node-id">{entity.identifier}</div>
+    <div className="node-meta"><span>{entity.institution}</span><span>{entity.id}</span></div>
+    <Handle type="source" position={Position.Right} />
+  </div>;
+}
+const investigationNodeTypes = { investigation: InvestigationGraphNode };
+function EntityInvestigationGraph({ entity, relatedEntities, txs, onSelect }: { entity: typeof entities[number]; relatedEntities: typeof entities[number][]; txs: typeof transactions; onSelect: (id: string) => void }) {
+  const peers = new Set(relatedEntities.map(related => related.id));
+  const nodes: InvestigationNode[] = [
+    { id: entity.id, type: 'investigation', position: { x: 30, y: Math.max(40, relatedEntities.length * 58) }, data: { entity } },
+    ...relatedEntities.map((related, index) => ({ id: related.id, type: 'investigation' as const, position: { x: 390, y: 30 + index * 116 }, data: { entity: related } })),
+  ];
+  const totals = new Map<string, { count: number; amount: number; source: string; target: string }>();
+  txs.forEach(tx => {
+    const peerId = tx.sender === entity.id ? tx.recipient : tx.sender;
+    if (!peers.has(peerId)) return;
+    const key = `${tx.sender}->${tx.recipient}`;
+    const total = totals.get(key) ?? { count: 0, amount: 0, source: tx.sender, target: tx.recipient };
+    total.count += 1;
+    total.amount += tx.amount;
+    totals.set(key, total);
+  });
+  const transactionEdges: Edge[] = Array.from(totals.entries()).map(([id, total]) => ({
+    id, source: total.source, target: total.target,
+    label: `${total.count} transfer${total.count === 1 ? '' : 's'} · ${currency(total.amount)}`,
+    type: 'smoothstep', markerEnd: { type: MarkerType.ArrowClosed },
+    style: { stroke: 'var(--blue)', strokeWidth: 2 },
+    labelStyle: { fill: 'var(--foreground)', fontSize: 10 }, labelBgStyle: { fill: 'var(--sidebar)' },
+  }));
+  const reportedEdges: Edge[] = entityLinks.filter(link => link.sourceId === entity.id || link.targetId === entity.id).map(link => ({
+    id: `reported-${link.sourceId}-${link.targetId}`, source: link.sourceId, target: link.targetId,
+    label: `${link.relationship} · ${link.confidence}`, type: 'smoothstep', markerEnd: { type: MarkerType.ArrowClosed },
+    style: { stroke: 'var(--amber)', strokeWidth: 2, strokeDasharray: '5 4' },
+    labelStyle: { fill: 'var(--foreground)', fontSize: 10 }, labelBgStyle: { fill: 'var(--sidebar)' },
+  }));
+  return <div className="graph-canvas h-[360px] overflow-hidden rounded-md border border-border"><ReactFlow nodes={nodes} edges={[...transactionEdges, ...reportedEdges]} nodeTypes={investigationNodeTypes} fitView fitViewOptions={{ padding: 0.2 }} minZoom={0.2} maxZoom={1.5} nodesDraggable={false} nodesConnectable={false} onNodeClick={(_, node) => onSelect(node.id)}><Background gap={22} size={1} color="var(--border)" /><Controls showInteractive={false} /></ReactFlow></div>;
+}
+
+export function EntityExplorer({ initialQuery = '' }: { initialQuery?: string }) {
+  const { state } = useDemo();
+  const [query, setQuery] = useState(initialQuery);
+  const [type, setType] = useState('All entity types');
+  const [viewer, setViewer] = useState('ARGUS authorized analyst');
+  const [selected, setSelected] = useState<string | null>(initialQuery.startsWith('ENT-') ? initialQuery : null);
+  const txMatch = transactions.filter(t => t.id.toLowerCase().includes(query.toLowerCase()) || t.caseId.toLowerCase().includes(query.toLowerCase()));
+  const rows = entities.filter(e => (!query || `${e.id} ${e.identifier} ${e.institution} ${e.caseIds.join(' ')}`.toLowerCase().includes(query.toLowerCase()) || txMatch.some(t => t.sender === e.id || t.recipient === e.id)) && (type === 'All entity types' || e.type === type));
+  const entity = entities.find(e => e.id === selected);
+  const allowed = entity && canViewEntityDetails(viewer, entity.institution);
+  const txs = entity ? transactions.filter(t => t.sender === entity.id || t.recipient === entity.id) : [];
+  const relatedIds = entity ? Array.from(new Set([...txs.flatMap(t => [t.sender, t.recipient]), ...entityLinks.filter(link => link.sourceId === entity.id || link.targetId === entity.id).map(link => link.sourceId === entity.id ? link.targetId : link.sourceId)])).filter(id => id !== entity.id) : [];
+  const relatedEntities = relatedIds.map(id => entities.find(e => e.id === id)).filter((e): e is typeof entities[number] => Boolean(e));
+  const entitySignals = entity ? state.indicators.filter(i => i.entityId === entity.id) : [];
+
+  return <>
+    <PageHeading eyebrow="Intelligence" title="Entity Explorer" subtitle="Connect fictional MoMo numbers, phone numbers, wallets, transactions, and cases for investigation." actions={<Pick value={viewer} onChange={setViewer} options={['ARGUS authorized analyst', ...institutions.map(i => i.name)]} label="Demo visibility role" />} />
+    <div className="mb-5"><Notice>Visibility is a frontend role demonstration, not a security boundary. Identifiers are fictional and masked. A shared phone or transaction link is a lead for review, not proof of identity or account ownership.</Notice></div>
+    <Panel title="Entity directory" subtitle="Search a MoMo number or phone to review its simulated transaction and case links." action={<Badge tone="muted">{rows.length} matches</Badge>}>
+      <div className="table-filters"><SearchField value={query} onChange={setQuery} placeholder="MoMo number, phone, account, transaction, case or device..." /><Pick value={type} onChange={setType} options={['All entity types', 'Victim wallet', 'MoMo wallet', 'Wallet', 'Bank account', 'Cash-out point', 'Device', 'Phone']} label="Entity type filter" /></div>
+      <div className="table-wrap"><table className="data-table"><thead><tr>{['Entity ID', 'Type', 'Masked identifier', 'Institution', 'Cases', 'Analytical risk', 'Visibility', ''].map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map(e => <tr key={e.id}><td><Button variant="link" className="p-0 mono text-[10px]" onClick={() => setSelected(e.id)}>{e.id}</Button></td><td>{e.type}</td><td className="mono">{canViewEntityDetails(viewer, e.institution) ? e.identifier : 'Restricted · institution-scoped'}</td><td>{e.institution}</td><td>{Array.from(new Set(e.caseIds)).length}</td><td><Badge tone={e.risk > 70 ? 'amber' : 'blue'}>{e.risk} / 100 · signal</Badge></td><td><Badge tone={canViewEntityDetails(viewer, e.institution) ? 'green' : 'muted'}>{canViewEntityDetails(viewer, e.institution) ? 'Demo authorized' : 'Restricted'}</Badge></td><td><Button variant="ghost" size="icon" title="Inspect entity" onClick={() => setSelected(e.id)}><ArrowUpRight /></Button></td></tr>)}</tbody></table></div>
+      {!rows.length && <Empty />}
+    </Panel>
+    <Modal open={Boolean(entity)} onOpenChange={v => { if (!v) setSelected(null); }} title={entity?.id ?? 'Entity'} description="Fictional entity investigation profile. All links and signals are simulated.">
+      {entity && <><Badge tone="blue">{entity.type}</Badge>{allowed ? <>
+        <dl className="detail-list px-0"><div><dt>Masked identifier</dt><dd className="mono">{entity.identifier}</dd></div><div><dt>Institution</dt><dd>{entity.institution}</dd></div><div><dt>Simulated balance</dt><dd>{currency(entity.balance)}</dd></div><div><dt>Risk signal</dt><dd><Badge tone={entity.risk > 70 ? 'amber' : 'blue'}>{entity.risk}/100 · analytical only</Badge></dd></div><div><dt>Linked records</dt><dd>{relatedEntities.length} linked entities · {entitySignals.length} analytical signals</dd></div></dl>
+        <h3 className="panel-title mt-5 mb-2">Suspicious activity signals</h3>
+        {entitySignals.length ? entitySignals.map(signal => <div key={signal.id} className="activity-item"><span className="activity-symbol tone-amber"><Activity /></span><div className="min-w-0 flex-1"><p>{signal.category} <Badge tone={signal.risk === 'High' ? 'amber' : 'blue'}>{signal.risk}</Badge></p><small>{signal.matches} simulated matches · observed {dateLabel(signal.first)} to {dateLabel(signal.last)} · {signal.institution}</small></div><Link to="/intelligence/$indicatorId" params={{ indicatorId: signal.id }} onClick={() => setSelected(null)} className="badge tone-cyan">Review</Link></div>) : <p className="text-[11px] text-muted-foreground mb-3">No indicator records are linked to this entity in the demo.</p>}
+        <div className="mt-5 mb-2 flex items-center justify-between"><h3 className="panel-title">Entity relationship graph</h3><span className="text-[10px] text-muted-foreground">Select a node to inspect</span></div>
+        {relatedEntities.length ? <><div className="mb-2 flex gap-4 text-[10px] text-muted-foreground"><span>━ Transaction</span><span className="text-amber-500">┅ Reported association</span></div><EntityInvestigationGraph entity={entity} relatedEntities={relatedEntities} txs={txs} onSelect={setSelected} /><div className="mt-2 space-y-1">{entityLinks.filter(link => link.sourceId === entity.id || link.targetId === entity.id).map(link => <p key={`${link.sourceId}-${link.targetId}`} className="text-[10px] text-muted-foreground">{link.relationship}: {link.basis} · {link.confidence} confidence</p>)}</div></> : <p className="text-[11px] text-muted-foreground">No linked entities to display in the graph.</p>}
+        <h3 className="panel-title mt-5 mb-2">Connected cases</h3><div className="flex gap-2 flex-wrap">{Array.from(new Set([...entity.caseIds, ...txs.map(t => t.caseId)])).filter(id => state.cases.some(c => c.id === id)).map(id => <Link key={id} to="/cases/$caseId" params={{ caseId: id }} onClick={() => setSelected(null)} className="badge tone-cyan mono">{id}</Link>)}</div>
+        <h3 className="panel-title mt-5">Linked transaction activity</h3>{txs.slice(0, 8).map(t => <div key={t.id} className="activity-item"><span className="activity-symbol tone-blue"><Activity /></span><div><p className="mono">{t.id} · {currency(t.amount)} · {t.status}</p><small>{t.sender} → {t.recipient} · {dateLabel(t.timestamp)} {timeLabel(t.timestamp)} · {t.institution}</small></div></div>)}
+        <Notice>Links are derived from simulated transactions and indicators. A phone number association does not establish who controlled a wallet at the time of a transfer.</Notice>
+      </> : <Notice><LockKeyhole className="inline size-3 mr-2" />Customer identifiers, balances and transaction detail are restricted for {viewer}. Switch the demo role to this institution or the authorized analyst to review fictional details.</Notice>}</>}
+    </Modal>
+  </>;
 }
 export function SharedIntelligence(){
  const {state,mutate}=useDemo();const [query,setQuery]=useState('');const [risk,setRisk]=useState('All risk levels');const [category,setCategory]=useState('All categories');const [status,setStatus]=useState('All statuses');const [page,setPage]=useState(1);const [add,setAdd]=useState(false);const [newCategory,setNewCategory]=useState('Repeated destination');const [newRisk,setNewRisk]=useState('Medium');const [source,setSource]=useState('MTN MoMo');const [identifier,setIdentifier]=useState('MOCK-HMAC:demo•••indicator');
