@@ -126,13 +126,17 @@ Recovery Operations
 
 
 
+- Multi-channel Fraud Reporting
+
 - Fraud Cases
 
 - Fund Tracing
 
 - Hold Requests
 
-- Recovery Monitoring
+- Recovery & Resolution Tracking
+
+- Incident Collaboration
 
 
 
@@ -140,13 +144,19 @@ Intelligence
 
 
 
-- Network Intelligence
+- Transaction Intelligence
+
+- Graph-Based Network Analysis
 
 - Entity Explorer
 
-- Fraud Signals
+- Entity Resolution
 
-- Shared Intelligence
+- Fraud Alert Management
+
+- Cross-Institutional Intelligence Sharing
+
+- Centralised Fraud Intelligence Database
 
 
 
@@ -158,7 +168,7 @@ Administration
 
 - Reports & Analytics
 
-- Audit Logs
+- Audit Trail & Access Control
 
 - Settings
 
